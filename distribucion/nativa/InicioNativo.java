@@ -12,7 +12,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryFlag;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -24,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -599,6 +606,9 @@ public final class InicioNativo {
                     || !Files.isRegularFile(extraido.resolve("config.ini"))) {
                 throw new IOException("El archivo no es un respaldo de AppGDI con PostgreSQL 17.");
             }
+            if (WINDOWS) {
+                concederAlUsuario(extraido.resolve("postgresql"));
+            }
             Path anterior = null;
             if (Files.exists(datos) || Files.exists(config)) {
                 String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
@@ -622,6 +632,35 @@ public final class InicioNativo {
             return anterior;
         } finally {
             borrar(extraido);
+        }
+    }
+
+    /**
+     * Da control total al usuario sobre cada archivo y carpeta del clúster extraído.
+     * Si Windows ejecuta el aplicativo como administrador elevado (UAC desactivado,
+     * "Ejecutar como administrador" o los runners de GitHub), lo que escribe Java
+     * queda a nombre del grupo Administradores; pg_ctl inicia postgres con un token
+     * restringido que no usa ese grupo, y postgres no podría abrir sus archivos
+     * ("could not open file global/pg_control: Permission denied").
+     */
+    private static void concederAlUsuario(Path raiz) throws IOException {
+        UserPrincipal usuario = raiz.getFileSystem().getUserPrincipalLookupService()
+                .lookupPrincipalByName(System.getProperty("user.name"));
+        try (Stream<Path> rutas = Files.walk(raiz)) {
+            for (Path ruta : (Iterable<Path>) rutas::iterator) {
+                AclFileAttributeView vista = Files.getFileAttributeView(ruta, AclFileAttributeView.class);
+                if (vista == null) {
+                    return;
+                }
+                var entrada = AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(usuario)
+                        .setPermissions(EnumSet.allOf(AclEntryPermission.class));
+                if (Files.isDirectory(ruta)) {
+                    entrada.setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT);
+                }
+                List<AclEntry> acl = new ArrayList<>(vista.getAcl());
+                acl.add(0, entrada.build());
+                vista.setAcl(acl);
+            }
         }
     }
 
