@@ -47,6 +47,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextArea;
 import javax.swing.JWindow;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -188,9 +189,10 @@ public final class InicioNativo {
         boolean primeraVez = !Files.isRegularFile(datos.resolve("PG_VERSION"))
                 || !Files.exists(carpeta.resolve("base-lista"));
         comprobarEspacio(primeraVez ? ESPACIO_PRIMERA_VEZ : ESPACIO_MINIMO, primeraVez);
+        // Primero se pregunta la contraseña: el aviso quedaría debajo del diálogo.
+        Properties claves = cargarOCrearClaves();
         JWindow aviso = primeraVez && !verificar ? mostrarAviso() : null;
         try {
-            Properties claves = cargarOCrearClaves();
             String claveAdmin = claves.getProperty("admin.clave");
             if (!Files.isRegularFile(datos.resolve("PG_VERSION"))) {
                 inicializar(claveAdmin);
@@ -274,6 +276,9 @@ public final class InicioNativo {
         ventana.add(texto);
         ventana.pack();
         ventana.setLocationRelativeTo(null);
+        // Al cerrar el diálogo de la contraseña, Windows devuelve el foco a otra ventana,
+        // que taparía el aviso mientras se prepara la base.
+        ventana.setAlwaysOnTop(true);
         ventana.setVisible(true);
         return ventana;
     }
@@ -315,6 +320,8 @@ public final class InicioNativo {
         }
         while (true) {
             JPasswordField campo = new JPasswordField(24);
+            // JOptionPane da el foco a «Aceptar»: se pasa al campo para poder escribir enseguida.
+            campo.addHierarchyListener(e -> SwingUtilities.invokeLater(campo::requestFocusInWindow));
             int decision = JOptionPane.showConfirmDialog(null, new Object[]{
                     "Usa de 16 a 128 letras ASCII, números, guiones o guiones bajos.", campo
             }, "Nueva contraseña de gdi_app", JOptionPane.OK_CANCEL_OPTION);

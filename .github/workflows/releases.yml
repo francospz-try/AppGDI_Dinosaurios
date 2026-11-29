@@ -50,6 +50,9 @@ jobs:
             mkdir -p "$pruebas"
             XDG_DATA_HOME="$RUNNER_TEMP/Datos José $modo" bash "$archivo" --verificar "$pruebas"
           done
+          # La primera ejecución con su interfaz: contraseña, aviso y ventana principal.
+          XDG_DATA_HOME="$RUNNER_TEMP/Primera vez José" xvfb-run -a java -cp paquete/inicio.jar:paquete/app.jar \
+            distribucion/nativa/PruebaPrimeraVez.java "$PWD/paquete"
       - uses: actions/upload-artifact@v4
         with:
           name: linux
