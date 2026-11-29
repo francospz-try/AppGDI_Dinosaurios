@@ -47,7 +47,6 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextArea;
 import javax.swing.JWindow;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -320,11 +319,20 @@ public final class InicioNativo {
         }
         while (true) {
             JPasswordField campo = new JPasswordField(24);
-            // JOptionPane da el foco a «Aceptar»: se pasa al campo para poder escribir enseguida.
-            campo.addHierarchyListener(e -> SwingUtilities.invokeLater(campo::requestFocusInWindow));
-            int decision = JOptionPane.showConfirmDialog(null, new Object[]{
+            var panel = new JOptionPane(new Object[]{
                     "Usa de 16 a 128 letras ASCII, números, guiones o guiones bajos.", campo
-            }, "Nueva contraseña de gdi_app", JOptionPane.OK_CANCEL_OPTION);
+            }, JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION) {
+                // JOptionPane daría el foco a «Aceptar» y lo escrito se perdería.
+                @Override
+                public void selectInitialValue() {
+                    campo.requestFocusInWindow();
+                }
+            };
+            var dialogo = panel.createDialog(null, "Nueva contraseña de gdi_app");
+            dialogo.setVisible(true);
+            dialogo.dispose();
+            // Al cerrar con la X, el valor es null.
+            int decision = panel.getValue() instanceof Integer valor ? valor : JOptionPane.CLOSED_OPTION;
             if (decision != JOptionPane.OK_OPTION) {
                 return generada;
             }
