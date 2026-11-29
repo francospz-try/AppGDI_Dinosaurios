@@ -193,4 +193,38 @@ SHA-256 del `.exe` `19f205e04ed4…`). «Pasa» es con ese instalador, salvo que
 PostgreSQL. **Fallo 2 (PR #5).** Orden y visibilidad del aviso, y foco de la contraseña.
 
 Sin probar: otra computadora física, Windows 10, cuenta sin permisos de administrador, otro
-antivirus, PostgreSQL de EDB y la versión que publique `main` con las PR #4 y #5 juntas.
+antivirus y PostgreSQL de EDB. La versión que reúne las PR #4 y #5 se probó después (siguiente
+sección).
+
+## Resultados: 29/11/2026, v1.1.14 (PR #4 y #5 juntas)
+
+Misma máquina virtual, restaurada a su estado recién instalado antes de cada bloque. Archivos de
+la versión publicada v1.1.14 (`b7743ca`), descargados con `curl` dentro de la máquina. SHA-256
+iguales a `SHA256SUMS.txt`: instalador `836885ed52d8…`, portátil `7721732fe6fe…`. Sin
+`vcruntime140.dll` en `System32`. Diálogos manejados con teclado y ratón virtuales.
+
+| Caso | Resultado | Detalle |
+|---|---|---|
+| **Instalador Embebido** | | |
+| 2 Asistente, carpeta, cinco accesos | Pasa | «versión 1.1.14»; sin UAC. |
+| 3 Orden de los diálogos | Pasa | Primero la pregunta; el aviso aparece al responderla. |
+| 3 Foco en la contraseña | Pasa | Se escribió sin hacer clic en el campo, también tras el rechazo de la clave corta. |
+| 3 Aviso «Preparando…» | Pasa | Visible tras aceptar la contraseña. |
+| 3 Ventana principal | Pasa | Entre 12 y 16 s tras aceptar la contraseña; sin consola. `postgresql\`: 67,8 MB; seis `postgres.exe`. |
+| 3 Búsqueda con tildes | Pasa | «clinica», «clínica» y «CLÍNICA»: 111 clientes en los tres casos. |
+| 3 Cliente de prueba | Pasa | RUC ficticio 20999999991, «Clínica de Prueba Ñandú»; 112 clientes. |
+| 4 Cierre | Pasa | Sin `postgres.exe`, `javaw.exe` ni `postmaster.pid`. |
+| 9 Respaldo | Pasa | 9,6 MB. |
+| 9 Dar de baja, restaurar y reabrir | Pasa | El cliente vuelve; `antes-de-restaurar-…` creada. |
+| **Portátil, en `Documents\Programas José\AppGDI`** | | |
+| Primera ejecución con `Abrir AppGDI.cmd` | Pasa | Foco en la contraseña; aviso encima del Explorador desde el primer instante hasta la carga (unos 12 s); ventana principal a los 13 s. |
+| Búsqueda con tilde y cierre | Pasa | «clínica»: 111 clientes; sin procesos al cerrar. |
+| `respaldar.cmd` y `restaurar.cmd` | Pasa | Respaldo de 9,6 MB; `antes-de-restaurar-…` creada (con los mismos datos, sin cambios intermedios). |
+| Reiniciar Windows y reabrir | Pasa | 111 clientes con «clínica»; cierre sin procesos. |
+
+Observación: entre que se oculta el aviso y aparece la ventana principal pasa alrededor de 1 s sin
+nada de AppGDI en pantalla (medido en el portátil, con una captura cada 0,9 s).
+
+No se repitieron con v1.1.14 los demás casos: SmartScreen (`curl` no pone la marca de internet),
+cierre brusco, otro PostgreSQL en 5432, espacio insuficiente, permisos de `gdi_app`, restauración
+como administrador, actualizar, desinstalar y Headless.
