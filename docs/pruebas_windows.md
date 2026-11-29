@@ -104,6 +104,9 @@ Si el equipo ya tiene PostgreSQL (o instale el de EDB para esta prueba):
       otra vez.
 - [ ] Copie el `.zip` a otra computadora con AppGDI y restáurelo allí: abre con los
       mismos datos.
+- [ ] Clic derecho en «Restaurar un respaldo de AppGDI» → «Ejecutar como administrador»,
+      restaure el mismo `.zip` y abra AppGDI de forma normal: abre sin error de
+      «PostgreSQL no arrancó».
 
 ## 10. Rutas con espacios y tildes
 

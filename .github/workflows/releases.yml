@@ -9,6 +9,14 @@ on:
       - 'aplicativo/src/**'
       - 'herramientas/compilar.*'
       - 'scripts/registro_comprobantes_completo.sql'
+  # Las PR construyen y prueban en Linux y Windows, pero no publican.
+  pull_request:
+    paths:
+      - '.github/workflows/releases.yml'
+      - 'distribucion/nativa/**'
+      - 'aplicativo/src/**'
+      - 'herramientas/compilar.*'
+      - 'scripts/registro_comprobantes_completo.sql'
   workflow_dispatch:
 
 permissions:
@@ -90,6 +98,8 @@ jobs:
               if ($LASTEXITCODE -ne 0) {
                   $code = $LASTEXITCODE
                   Get-ChildItem "$pruebas\appgdi-prueba-*\*.log" | Get-Content -Tail 20
+                  Get-ChildItem "$pruebas\appgdi-prueba-*\postgresql\global\pg_control" -ErrorAction SilentlyContinue |
+                      ForEach-Object { icacls $_.FullName }
                   exit $code
               }
           }
@@ -110,7 +120,7 @@ jobs:
           compression-level: 0
 
   publicar:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [linux, windows]
     runs-on: ubuntu-24.04
     permissions:
