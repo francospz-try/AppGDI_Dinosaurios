@@ -103,4 +103,4 @@ Tamaños medidos: instalador 58,7 MB; programa instalado 186 MB en Windows y
 146 MB en Linux; clúster recién cargado 67 MB (34 MB de datos y 32 MB de WAL);
 respaldo `.zip` 8,7 MB.
 
-Pendiente de probar en un Windows real: ver `docs/pruebas_windows.md`.
+Resultados en Windows 11 (máquina virtual) y casos sin probar: ver `docs/pruebas_windows.md`.

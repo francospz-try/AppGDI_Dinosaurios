@@ -217,14 +217,20 @@ iguales a `SHA256SUMS.txt`: instalador `836885ed52d8…`, portátil `7721732fe6f
 | 9 Respaldo | Pasa | 9,6 MB. |
 | 9 Dar de baja, restaurar y reabrir | Pasa | El cliente vuelve; `antes-de-restaurar-…` creada. |
 | **Portátil, en `Documents\Programas José\AppGDI`** | | |
-| Primera ejecución con `Abrir AppGDI.cmd` | Pasa | Foco en la contraseña; aviso encima del Explorador desde el primer instante hasta la carga (unos 12 s); ventana principal a los 13 s. |
+| Primera ejecución con `Abrir AppGDI.cmd` | Pasa | Foco en la contraseña; aviso encima del Explorador desde la primera captura (menos de 1 s) hasta unos 12 s; ventana principal a los 13 s aproximadamente. |
 | Búsqueda con tilde y cierre | Pasa | «clínica»: 111 clientes; sin procesos al cerrar. |
-| `respaldar.cmd` y `restaurar.cmd` | Pasa | Respaldo de 9,6 MB; `antes-de-restaurar-…` creada (con los mismos datos, sin cambios intermedios). |
-| Reiniciar Windows y reabrir | Pasa | 111 clientes con «clínica»; cierre sin procesos. |
+| `respaldar.cmd` y `restaurar.cmd` | Pasa | Respaldo de 9,6 MB; `antes-de-restaurar-…` creada (con los mismos datos, sin cambios intermedios). Ambos muestran una consola. |
+| Apagar y encender Windows (AppGDI cerrada, tras restaurar) y reabrir | Pasa | 111 clientes con «clínica»; cierre sin procesos. |
 
-Observación: entre que se oculta el aviso y aparece la ventana principal pasa alrededor de 1 s sin
-nada de AppGDI en pantalla (medido en el portátil, con una captura cada 0,9 s).
+Los tiempos se cuentan desde que se envió Intro en el diálogo de la contraseña, con capturas cada 4 s
+(instalador) y cada 0,9 s (portátil).
 
-No se repitieron con v1.1.14 los demás casos: SmartScreen (`curl` no pone la marca de internet),
-cierre brusco, otro PostgreSQL en 5432, espacio insuficiente, permisos de `gdi_app`, restauración
-como administrador, actualizar, desinstalar y Headless.
+Observación: entre que se oculta el aviso y aparece la ventana principal pasan menos de 2 s sin
+nada de AppGDI en pantalla (medido en el portátil; en el instalador se ve el mismo hueco, pero
+las capturas cada 4 s no permiten medirlo).
+
+No se repitieron con v1.1.14 los demás casos, entre otros: SmartScreen (`curl` no pone la marca de
+internet), ausencia de Docker y WSL, segunda instancia, cierre brusco, reinicio con AppGDI abierta,
+otro PostgreSQL en 5432 y variables `PG*`, espacio, permisos de `gdi_app`, respaldo con AppGDI
+abierta, restauración en otra instalación y como administrador, primera ejecución como
+administrador, actualizar, desinstalar y Headless.
