@@ -52,9 +52,10 @@ espacio, AppGDI lo indica con un mensaje antes de crear la base.
   `--restaurar <archivo.zip>`.
 
 **Aviso de SmartScreen.** Los instaladores todavía no tienen firma digital, así
-que Windows muestra «Windows protegió su PC». Compruebe que el archivo viene de
-la página de Releases (y, si quiere, su SHA-256 en `SHA256SUMS.txt`), pulse
-**Más información** y luego **Ejecutar de todas formas**.
+que Edge avisa al descargarlos (**Conservar** y **Mantener de todos modos**) o Windows
+muestra «Windows protegió su PC» al abrirlos (**Más información** y **Ejecutar de
+todas formas**). Compruebe que el archivo viene de la página de Releases y, si
+quiere, su SHA-256 en `SHA256SUMS.txt`.
 
 **Primera ejecución y siguientes.** La primera vez se crea un clúster PostgreSQL
 privado, se carga `scripts/registro_comprobantes_completo.sql` y se generan dos

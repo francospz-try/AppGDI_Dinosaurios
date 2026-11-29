@@ -17,10 +17,12 @@ por ejemplo `José`. Si no puede crearlo, pruebe con el suyo y anótelo.
       la página de Releases.
 - [ ] En PowerShell: `Get-FileHash .\AppGDI-Dinosaurios-Embebido-Windows-x64.exe`. El
       valor coincide con el de `SHA256SUMS.txt`.
-- [ ] Si el navegador avisa que el archivo «no se descarga con frecuencia», elija
-      **Conservar** (en Edge: «…» → Conservar → Mostrar más → Conservar de todas formas).
-- [ ] Al abrirlo aparece «Windows protegió su PC» con «Editor: Desconocido». Captura.
-- [ ] **Más información** → **Ejecutar de todas formas** abre el asistente.
+- [ ] Con Edge: avisa que el archivo «no se descarga habitualmente». «…» → **Conservar**;
+      en «Asegúrese de que confía en…» («Editor: Desconocido»), flecha de **Eliminar** →
+      **Mantener de todos modos**. Después, Windows puede no mostrar la ventana azul.
+- [ ] Con otro navegador: al abrirlo aparece «Windows protegió su PC», sin editor. Captura.
+- [ ] **Más información** muestra «Editor: Editor desconocido»; **Ejecutar de todas formas**
+      abre el asistente.
 - [ ] No aparece el aviso de Control de cuentas de usuario (UAC): no pide
       administrador.
 
@@ -35,9 +37,10 @@ por ejemplo `José`. Si no puede crearlo, pruebe con el suyo y anótelo.
 
 ## 3. Primera ejecución
 
-- [ ] Al abrir aparece «Preparando la base de datos de AppGDI por primera vez». Anote
-      cuántos segundos tarda hasta la ventana principal.
-- [ ] Pregunta si quiere cambiar la contraseña de `gdi_app`. Pruebe «Sí» con una clave
+- [ ] Al responder la pregunta siguiente aparece «Preparando la base de datos de AppGDI por
+      primera vez», encima de las demás ventanas. Anote cuántos segundos tarda hasta la
+      ventana principal.
+- [ ] Al abrir, pregunta si quiere cambiar la contraseña de `gdi_app`. Pruebe «Sí» con una clave
       corta (debe rechazarla) y luego una válida de 16 o más caracteres.
 - [ ] Se abre la ventana principal **sin** una ventana negra de consola detrás.
 - [ ] Existe `%LOCALAPPDATA%\AppGDI-Dinosaurios\embebido` con `postgresql\`,
@@ -133,3 +136,61 @@ Si el equipo ya tiene PostgreSQL (o instale el de EDB para esta prueba):
 
 Las casillas marcadas, los tiempos y tamaños anotados, capturas de SmartScreen y de
 cualquier error, y `arranque.log` y `postgresql.log` de la carpeta de datos.
+
+## Resultados: 29/11/2026, máquina virtual con Windows 11
+
+Equipo: Windows 11 Pro 26H2, compilación 26300.9457, en español (región Perú, página de códigos
+1252), recién instalado. Máquina virtual QEMU 11.1.3 / libvirt 12.9.0 con KVM, UEFI, TPM 2.0,
+4 GB de memoria, 4 núcleos, disco de 64 GB. Usuario «José», administrador con UAC por defecto;
+Microsoft Defender activo, Smart App Control en evaluación, sin otro PostgreSQL y sin el
+redistribuible de Visual C++. Espacio libre inicial: unos 41 GB.
+
+Se empezó con **v1.1.8**, que no pasa de la primera ejecución (fallo 1). Desde ahí se usó el
+instalador que construyó la CI de la PR #4 (ejecución 46305663722; se rotula 1.1.9;
+SHA-256 del `.exe` `19f205e04ed4…`). «Pasa» es con ese instalador, salvo que se indique.
+
+| Caso | Resultado | Detalle |
+|---|---|---|
+| 1 Hash (v1.1.8) | Pasa | Igual a `SHA256SUMS.txt`. |
+| 1 Aviso de Edge (v1.1.8) | Pasa | «No se descarga habitualmente»; «Editor: Desconocido»; «Mantener de todos modos». Después Windows no mostró la ventana azul: el archivo quedó sin la marca de internet y con la de Edge. |
+| 1 «Windows protegió su PC» (v1.1.8 y PR #4) | Pasa | Con una copia a la que se puso la marca de internet, como la de otro navegador (simulado). Primera vista sin editor; tras «Más información», «Editor: Editor desconocido». |
+| 1 Sin UAC | Pasa | |
+| 2 Carpeta propuesta, asistente en español, cinco accesos | Pasa | |
+| 2 Sin Docker, WSL ni Hyper-V | Pasa | No se instalaron. |
+| 3 Primera ejecución con **v1.1.8** | **Falla** | **Fallo 1:** «initdb terminó con código -1073741515». |
+| 3 Primera ejecución | Pasa | Unos 30 s hasta la ventana principal. |
+| 3 Aviso «Preparando…» visible | **Falla** | **Fallo 2:** tapado por la pregunta y después por el Explorador. Con la corrección de la PR #5 pasa en la misma máquina (`PruebaPrimeraVez`). |
+| 3 Contraseña corta rechazada y válida aceptada | Pasa | El campo no recibía el foco; corregido en la PR #5. |
+| 3 Sin consola | Pasa | |
+| 3 Carpeta de datos | Pasa | `postgresql\`: 67,8 MB. |
+| 3 Procesos `postgres.exe` | Pasa | Seis, del usuario. |
+| 3 Búsqueda sin tilde | Pasa | «clinica», «CLINICA», «clínica» y «CLÍNICA»: 111 clientes en los cuatro casos. |
+| 3 Cliente de prueba | Pasa | RUC ficticio 20999999991, «Clínica de Prueba Ñandú». |
+| 4 Cierre sin procesos ni `postmaster.pid` | Pasa | |
+| 4 Segunda apertura | Pasa | Unos 2 s; el cliente sigue. |
+| 4 Segunda instancia | Pasa | «AppGDI ya está abierta». |
+| 5 Finalizar `javaw.exe` y reabrir | Pasa | Quedaban seis `postgres.exe`; al cerrar, ninguno. Se finalizó por comandos. |
+| 5 Finalizar también `postgres.exe` | Pasa | |
+| 5 Reiniciar Windows con AppGDI abierta | Pasa | PostgreSQL se recuperó solo; los datos siguen. |
+| 6 Otro PostgreSQL en 5432 | Pasa | Copia de los mismos binarios (no el de EDB); AppGDI usó 59742 y el otro siguió activo. |
+| 6 Variables `PG*` | Pasa | `PGPORT`, `PGDATA`, `PGHOST`, `PGUSER`, `PGDATABASE` y `PGOPTIONS` del usuario, tras reiniciar. |
+| 7 Espacio | Pasa | Libre: 41 215 MB antes, 40 731 tras instalar y 38 901 tras la primera ejecución (incluye la actividad propia de Windows). |
+| 7 Menos de 300 MB | Pasa | Con 219 MB, el mensaje da los MB libres y los necesarios. |
+| 8 `gdi_app` | Pasa | `db.usuario` y barra de estado; `DELETE`, `UPDATE`, `INSERT`, `TRUNCATE` y `CREATE TABLE` directos dan 42501. Por JDBC, no con `psql`. |
+| 9 Respaldo | Pasa | 9,7 MB. |
+| 9 Respaldo con AppGDI abierta | Pasa | Se niega. |
+| 9 Dar de baja, restaurar y reabrir | Pasa | El cliente vuelve a estar activo; `antes-de-restaurar-…` creada. |
+| 9 Restaurar en otra computadora | No probado | Se restauró en el mismo equipo, sobre una instalación portátil con datos nuevos: pasa. |
+| 9 Restaurar como administrador y abrir sin elevar | Pasa | Lo restaurado queda a nombre de Administradores; el usuario conserva control total. |
+| Primera ejecución como administrador y luego sin elevar | Pasa | Caso añadido. |
+| 10 Rutas con espacios y tildes | Pasa | Usuario «José», y el portátil en `Documents\Programas José\AppGDI`. |
+| 11 Instalar encima | Pasa | La misma versión; los datos siguen. |
+| 11 Desinstalar | Pasa | Sin procesos ni programa; los datos quedan. |
+| 12 Headless | Pasa | Datos aparte; PostgreSQL sigue al cerrar; «Detener» lo para. |
+| Portátil (`.zip`) | Pasa | `Abrir AppGDI.cmd` y `restaurar.cmd` (este muestra una consola). v1.1.8 tampoco trae las DLL. |
+
+**Fallo 1 (PR #4).** Faltan `vcruntime140.dll`, `vcruntime140_1.dll` y `msvcp140.dll` junto a
+PostgreSQL. **Fallo 2 (PR #5).** Orden y visibilidad del aviso, y foco de la contraseña.
+
+Sin probar: otra computadora física, Windows 10, cuenta sin permisos de administrador, otro
+antivirus, PostgreSQL de EDB y la versión que publique `main` con las PR #4 y #5 juntas.
