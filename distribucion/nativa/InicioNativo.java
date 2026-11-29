@@ -188,9 +188,10 @@ public final class InicioNativo {
         boolean primeraVez = !Files.isRegularFile(datos.resolve("PG_VERSION"))
                 || !Files.exists(carpeta.resolve("base-lista"));
         comprobarEspacio(primeraVez ? ESPACIO_PRIMERA_VEZ : ESPACIO_MINIMO, primeraVez);
+        // Primero se pregunta la contraseña: el aviso quedaría debajo del diálogo.
+        Properties claves = cargarOCrearClaves();
         JWindow aviso = primeraVez && !verificar ? mostrarAviso() : null;
         try {
-            Properties claves = cargarOCrearClaves();
             String claveAdmin = claves.getProperty("admin.clave");
             if (!Files.isRegularFile(datos.resolve("PG_VERSION"))) {
                 inicializar(claveAdmin);
@@ -274,6 +275,9 @@ public final class InicioNativo {
         ventana.add(texto);
         ventana.pack();
         ventana.setLocationRelativeTo(null);
+        // Al cerrar el diálogo de la contraseña, Windows devuelve el foco a otra ventana,
+        // que taparía el aviso mientras se prepara la base.
+        ventana.setAlwaysOnTop(true);
         ventana.setVisible(true);
         return ventana;
     }
@@ -315,9 +319,20 @@ public final class InicioNativo {
         }
         while (true) {
             JPasswordField campo = new JPasswordField(24);
-            int decision = JOptionPane.showConfirmDialog(null, new Object[]{
+            var panel = new JOptionPane(new Object[]{
                     "Usa de 16 a 128 letras ASCII, números, guiones o guiones bajos.", campo
-            }, "Nueva contraseña de gdi_app", JOptionPane.OK_CANCEL_OPTION);
+            }, JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION) {
+                // JOptionPane daría el foco a «Aceptar» y lo escrito se perdería.
+                @Override
+                public void selectInitialValue() {
+                    campo.requestFocusInWindow();
+                }
+            };
+            var dialogo = panel.createDialog(null, "Nueva contraseña de gdi_app");
+            dialogo.setVisible(true);
+            dialogo.dispose();
+            // Al cerrar con la X, el valor es null.
+            int decision = panel.getValue() instanceof Integer valor ? valor : JOptionPane.CLOSED_OPTION;
             if (decision != JOptionPane.OK_OPTION) {
                 return generada;
             }

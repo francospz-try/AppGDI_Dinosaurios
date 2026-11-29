@@ -50,6 +50,15 @@ jobs:
             mkdir -p "$pruebas"
             XDG_DATA_HOME="$RUNNER_TEMP/Datos José $modo" bash "$archivo" --verificar "$pruebas"
           done
+          # La primera ejecución con su interfaz: contraseña, aviso y ventana principal.
+          # Sin gestor de ventanas, Xvfb no da el foco a ningún diálogo.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq openbox xvfb
+          XDG_DATA_HOME="$RUNNER_TEMP/Primera vez José" xvfb-run -a bash -c '
+            openbox &
+            sleep 2
+            java -cp paquete/inicio.jar:paquete/app.jar \
+              distribucion/nativa/PruebaPrimeraVez.java "$PWD/paquete"'
       - uses: actions/upload-artifact@v4
         with:
           name: linux
