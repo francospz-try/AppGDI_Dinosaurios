@@ -46,5 +46,9 @@ case "$sistema" in
     ;;
   windows)
     cp "$repo/distribucion/nativa/"*.cmd "$salida/"
+    # PostgreSQL necesita el entorno de ejecución de Visual C++, que un Windows limpio
+    # no tiene. Se usan las DLL de Microsoft que ya trae Java.
+    cp "$salida/java/bin/"{vcruntime140,vcruntime140_1,msvcp140}.dll "$salida/postgresql/bin/"
+    java "$repo/distribucion/nativa/ComprobarDll.java" "$(cygpath -w "$salida")"
     ;;
 esac
