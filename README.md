@@ -39,7 +39,8 @@ permisos de administrador.
 escritorio gráfico. Espacio libre: unos 60 MB para el instalador, 190 MB para
 el programa (Windows; 146 MB en Linux) y 300 MB para la base, que ocupa unos
 70 MB recién cargada y crece con el registro de transacciones. Sin instalar, en
-Windows: unos 70 MB para el `.zip` en vez de los 60 MB del instalador. Si falta
+Windows: unos 70 MB para el `.zip`, 200 MB para la carpeta extraída y los mismos
+300 MB para la base. Si falta
 espacio, AppGDI lo indica con un mensaje antes de crear la base.
 
 **Instalación.**
