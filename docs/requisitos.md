@@ -33,9 +33,8 @@ En el paquete de entrega, la carpeta portátil, su acceso directo y la variante 
 servidor propio van en un `.zip` que se extrae antes de usarlos, porque SharePoint
 puede bloquear los `.jar`.
 
-La cesión de derechos
-notariada y el DNI escaneado son gestiones del equipo y se entregan por el canal
-oficial; no se generan firmas ni se publican en GitHub.
+La cesión de derechos notariada y el DNI escaneado son gestiones del equipo y se
+entregan por el canal oficial; no se generan firmas ni se publican en GitHub.
 
 ## Hitos
 
