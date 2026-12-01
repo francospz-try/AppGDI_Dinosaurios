@@ -234,3 +234,25 @@ internet), ausencia de Docker y WSL, segunda instancia, cierre brusco, reinicio 
 otro PostgreSQL en 5432 y variables `PG*`, espacio, permisos de `gdi_app`, respaldo con AppGDI
 abierta, restauración en otra instalación y como administrador, primera ejecución como
 administrador, actualizar, desinstalar y Headless.
+
+## Resultados: 01/12/2026, `.zip` de la entrega (v1.1.14)
+
+Misma máquina virtual, restaurada a su estado recién instalado. Se probó
+`AppGDI sin instalar y servidor propio.zip`, de la carpeta preparada para SharePoint (69,4 MB; SHA-256
+`b5e11b591eae…`, comprobado dentro de la máquina). Se copió por la red local y se le puso la
+marca de internet (`ZoneId=3`), como la de una descarga (simulado: no se descargó de SharePoint).
+Diálogos manejados con teclado y ratón virtuales.
+
+| Caso | Resultado | Detalle |
+|---|---|---|
+| Clic derecho → «Extraer todo» en `C:\AppGDI` | Pasa | 1676 archivos y 191,5 MB, igual que en el `.zip` (196,2 MB calculados en bloques de 4 KB). Todos heredan la marca de internet. |
+| `Abrir AppGDI (sin instalar).cmd`, desde el Explorador | Pasa | «Advertencia de seguridad de Abrir archivo», «Editor desconocido» → **Ejecutar**. No salió la ventana azul de SmartScreen. |
+| «Preguntar siempre antes de abrir este archivo» desmarcada | Pasa | Quita la marca de ese archivo; la vez siguiente no preguntó. |
+| Primera ejecución, respondiendo «No» a cambiar la contraseña | Pasa | «Preparando…» visible encima del Explorador; la base quedó lista a los 29 s (`arranque.log` a `base-lista`). `postgresql\`: 67,8 MB; seis `postgres.exe` al terminar; sin consola. |
+| Búsqueda | Pasa | «clinica» y «clínica»: 111 clientes. Con el cliente ficticio (RUC 20999999991, «Clínica de Prueba Ñandú»), «CLINICA»: 112. |
+| Cierre, cuatro veces | Pasa | Sin `postgres.exe`, `javaw.exe` ni `postmaster.pid`. |
+| `respaldar.cmd` | Pasa | 9,6 MB; muestra la misma advertencia y una consola. |
+| Dar de baja al cliente, `restaurar.cmd` y reabrir | Pasa | Antes de restaurar, 0 resultados; después, el cliente vuelve. `antes-de-restaurar-…` creada. |
+
+Observaciones: la carpeta propuesta al respaldar es la del usuario, y la ventana de restaurar se abre en
+Documentos. Sin probar: la descarga real desde SharePoint y `con-servidor-propio` (solo se extrajo).
