@@ -22,11 +22,19 @@ documentos personales ni los de la empresa.
 Cinco carpetas: manual (Word y PDF, con capturas y pasos), memoria (Word y PDF),
 fuentes completas comprimidas con configuración y dependencias, ejecutable con
 sus dependencias y un acceso de inicio que funcione desde la carpeta entregada,
-y documentos personales de registro. La memoria también debe identificar
-software, autores y entidad, problema, alcance, limitaciones, perfiles, base de
-datos, interfaces, conclusiones y recomendaciones. La cesión de derechos
-notariada y el DNI escaneado son gestiones del equipo y se entregan por el canal
-oficial; no se generan firmas ni se publican en GitHub.
+y documentos personales de registro.
+
+La memoria de esta entrega es un documento distinto de la de la entrega 5, sin
+máximo de páginas: `docs/memoria_registro_software.pdf`. Identifica software,
+autores y entidad, problema, funcionalidad, alcance, limitaciones, usuarios,
+herramientas, base de datos, interfaces, conclusiones y recomendaciones.
+
+En el paquete de entrega, la carpeta portátil, su acceso directo y la variante con
+servidor propio van en un `.zip` que se extrae antes de usarlos, porque SharePoint
+puede bloquear los `.jar`.
+
+La cesión de derechos notariada y el DNI escaneado son gestiones del equipo y se
+entregan por el canal oficial; no se generan firmas ni se publican en GitHub.
 
 ## Hitos
 

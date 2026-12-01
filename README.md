@@ -21,7 +21,7 @@ y de interfaz de la versión anterior de este repositorio.
 | `herramientas/` | Compilación sin Maven y pruebas (`.sh` y `.ps1`); preparación del entorno de desarrollo en Windows |
 | `distribucion/nativa/` | Instaladores con PostgreSQL embebido: lanzador `InicioNativo.java`, preparación, Inno Setup y firma (`firmar.sh`) |
 | `Iniciar.cmd` | Abre el aplicativo desde esta carpeta, en Windows (con un PostgreSQL ya instalado) |
-| `docs/` | Memoria descriptiva, manual de usuario, requisitos y verificación |
+| `docs/` | Memorias descriptivas (entregas 5 y 6), manual de usuario, requisitos y verificación |
 
 ## Instaladores para Windows y Linux
 
